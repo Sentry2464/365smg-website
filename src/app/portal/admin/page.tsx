@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { daysBetween, formatDay, isDay, todayEt } from '@/server/dates'
 import { db } from '@/server/db'
 import { requireUser } from '@/server/session'
-import { listClients, listUsers } from '@/server/store'
+import { listClients, listUsers, signInLabel } from '@/server/store'
 import { addClient, addUser } from './actions'
 import { AdminForm } from './AdminForm'
 import { AdminShell, fmtDate } from './AdminShell'
@@ -100,7 +100,7 @@ export default async function AdminHome() {
         <div className="cp-card__head">
           <h2 className="cp-card__title">Users</h2>
           <span className="cp-card__sub">
-            Everyone signs in with a password and an authenticator app. New users get a temporary password to change.
+            Clients sign in with a password and a code by email; staff with a password and an authenticator app. Anyone can add a passkey (Face ID, fingerprint). New users get a temporary password to change.
           </span>
         </div>
         <div className="cp-admin__table">
@@ -111,7 +111,7 @@ export default async function AdminHome() {
                 <th>Email</th>
                 <th>Role</th>
                 <th>Client</th>
-                <th>Two-step</th>
+                <th>Sign-in</th>
                 <th>Last sign-in</th>
                 <th>Actions</th>
               </tr>
@@ -126,7 +126,7 @@ export default async function AdminHome() {
                   <td>{u.email}</td>
                   <td>{roleLabel[u.role]}</td>
                   <td>{u.client_name ?? '365 SMG'}</td>
-                  <td>{u.totp_enabled_at ? 'On' : 'Not set up'}</td>
+                  <td>{signInLabel(u)}</td>
                   <td>{fmtDate(u.last_login_at)}</td>
                   <td>
                     <UserActions userId={u.id} disabled={!!u.disabled_at} self={u.id === user.id} />

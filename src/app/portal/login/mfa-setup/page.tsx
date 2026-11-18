@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import QRCode from 'qrcode'
-import { pendingMfaSecret } from '@/server/auth'
+import { pendingMfaSecret, trustDays } from '@/server/auth'
 import { db } from '@/server/db'
 import { requireStep } from '@/server/session'
 import { otpauthUrl } from '@/server/totp'
@@ -8,6 +8,7 @@ import { finishMfaSetup } from '../actions'
 import { AuthForm } from '../AuthForm'
 import { AuthShell } from '../AuthShell'
 import { CodeField } from '../CodeField'
+import { RememberDevice } from '../RememberDevice'
 
 export const metadata: Metadata = { title: 'Set up two-step login | 365 SMG Client Portal' }
 
@@ -20,8 +21,9 @@ export default async function MfaSetupPage() {
       title="Set up two-step login"
       intro={
         <p>
-          Every sign-in needs a 6-digit code from an authenticator app on your phone, such as Microsoft Authenticator or
-          Google Authenticator. This keeps your sites&apos; information safe even if your password leaks.
+          Staff accounts sign in with a 6-digit code from an authenticator app on your phone, such as Microsoft
+          Authenticator or Google Authenticator. This keeps every client&apos;s information safe even if your password
+          leaks. Afterwards you can also add a passkey (Face ID or fingerprint).
         </p>
       }
     >
@@ -39,6 +41,7 @@ export default async function MfaSetupPage() {
       </ol>
       <AuthForm action={finishMfaSetup} submitLabel="Turn on two-step login">
         <CodeField />
+        <RememberDevice days={trustDays(c.user)} />
       </AuthForm>
     </AuthShell>
   )

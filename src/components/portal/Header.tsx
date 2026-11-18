@@ -67,6 +67,9 @@ function AccountMenu() {
         <div id="cp-account-menu" className="cp-account__menu">
           <b>{user.name}</b>
           <span>{user.email}</span>
+          <a href="/portal/account" className="cp-account__link">
+            Sign-in &amp; security
+          </a>
           <form action={signOut}>
             <button type="submit" className="cp-btn cp-btn--ghost">
               Sign out
@@ -218,6 +221,9 @@ export function PortalHeader({
                 </a>
               ),
             )}
+            <a href="/portal/account" className="cp-menu__security">
+              Sign-in &amp; security
+            </a>
             <form action={signOut}>
               <button type="submit" className="cp-menu__signout">
                 Sign out

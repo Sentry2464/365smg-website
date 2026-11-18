@@ -89,7 +89,7 @@ export async function resetUserMfa(_: AdminState, form: FormData): Promise<Admin
   const actor = await adminActor()
   return run(() => {
     resetMfa(db(), actor, String(field(form, 'userId')))
-    return { message: 'Two-step login reset. They set it up again at their next sign-in.' }
+    return { message: 'Sign-in reset: authenticator app, passkeys and remembered devices removed, and signed out. Clients get codes by email; staff set up the app again.' }
   })
 }
 

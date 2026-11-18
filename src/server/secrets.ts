@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
+import { createCipheriv, createDecipheriv, createHmac, randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { dataDir } from './core.mjs'
@@ -39,4 +39,9 @@ export function decryptSecret(stored: string) {
   const decipher = createDecipheriv('aes-256-gcm', key(), Buffer.from(iv, 'base64'))
   decipher.setAuthTag(Buffer.from(tag, 'base64'))
   return Buffer.concat([decipher.update(Buffer.from(data, 'base64')), decipher.final()]).toString('utf8')
+}
+
+/** A keyed hash (HMAC-SHA256) under SMG_SECRET_KEY, for one-time codes and device tokens. */
+export function keyedHash(label: string, value: string) {
+  return createHmac('sha256', key()).update(`${label}\n${value}`).digest('hex')
 }

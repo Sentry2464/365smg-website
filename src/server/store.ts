@@ -15,6 +15,8 @@ export interface UserRow {
   totp_secret: string | null
   totp_enabled_at: string | null
   totp_last_step: number | null
+  /** 'totp' (authenticator app) or 'email'; null: not chosen yet (clients then use email). */
+  mfa_method: 'totp' | 'email' | null
   failed_logins: number
   locked_until: string | null
   last_login_at: string | null
@@ -282,15 +284,32 @@ export function createSite(
 export const listUsers = (db: Database) =>
   db
     .prepare(
-      `SELECT u.id, u.email, u.name, u.role, u.client_id, u.totp_enabled_at, u.last_login_at, u.disabled_at,
-              u.locked_until, c.name AS client_name
+      `SELECT u.id, u.email, u.name, u.role, u.client_id, u.totp_enabled_at, u.mfa_method, u.last_login_at, u.disabled_at,
+              u.locked_until, c.name AS client_name,
+              (SELECT COUNT(*) FROM passkeys p WHERE p.user_id = u.id) AS passkey_count
        FROM users u LEFT JOIN clients c ON c.id = u.client_id
        ORDER BY u.role, c.name, u.name`,
     )
     .all() as (Pick<
     UserRow,
-    'id' | 'email' | 'name' | 'role' | 'client_id' | 'totp_enabled_at' | 'last_login_at' | 'disabled_at' | 'locked_until'
-  > & { client_name: string | null })[]
+    | 'id'
+    | 'email'
+    | 'name'
+    | 'role'
+    | 'client_id'
+    | 'totp_enabled_at'
+    | 'mfa_method'
+    | 'last_login_at'
+    | 'disabled_at'
+    | 'locked_until'
+  > & { client_name: string | null; passkey_count: number })[]
+
+/** How a user signs in, for the admin user lists. */
+export function signInLabel(u: { role: string; mfa_method: string | null; totp_enabled_at: string | null; passkey_count: number }) {
+  const method = u.mfa_method ?? (u.totp_enabled_at ? 'totp' : u.role === 'client' ? 'email' : null)
+  const base = method === 'totp' ? 'Authenticator app' : method === 'email' ? 'Code by email' : 'Not set up'
+  return u.passkey_count ? `${base} + passkey${u.passkey_count > 1 ? `s (${u.passkey_count})` : ''}` : base
+}
 
 /** Creates a user with a one-time password, which is returned once and never stored. */
 export async function createUser(
@@ -325,17 +344,23 @@ export async function resetPassword(db: Database, actor: Actor, userId: string) 
     `UPDATE users SET password_hash = ?, must_change_password = 1, failed_logins = 0, locked_until = NULL WHERE id = ?`,
   ).run(await hashPassword(password), userId)
   db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId)
+  db.prepare('DELETE FROM trusted_devices WHERE user_id = ?').run(userId)
   audit(db, { actorId: actor.id, clientId: user.client_id, action: 'user.reset_password', target: userId, ip: actor.ip })
   return password
 }
 
+/**
+ * Resets every sign-in method: authenticator app, passkeys, remembered devices and any
+ * emailed code. Clients go back to codes by email; staff set up the app again.
+ */
 export function resetMfa(db: Database, actor: Actor, userId: string) {
   const user = getUser(db, userId)
   if (!user) throw new ValidationError('User not found.')
   db.prepare(
-    'UPDATE users SET totp_secret = NULL, totp_enabled_at = NULL, totp_last_step = NULL WHERE id = ?',
+    'UPDATE users SET totp_secret = NULL, totp_enabled_at = NULL, totp_last_step = NULL, mfa_method = NULL WHERE id = ?',
   ).run(userId)
-  db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId)
+  for (const table of ['sessions', 'trusted_devices', 'passkeys', 'email_codes'])
+    db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId)
   audit(db, { actorId: actor.id, clientId: user.client_id, action: 'user.reset_mfa', target: userId, ip: actor.ip })
 }
 
@@ -350,7 +375,10 @@ export function setUserDisabled(db: Database, actor: Actor, userId: string, disa
   if (!user) throw new ValidationError('User not found.')
   if (userId === actor.id) throw new ValidationError('You can’t disable your own account.')
   db.prepare('UPDATE users SET disabled_at = ? WHERE id = ?').run(disabled ? new Date().toISOString() : null, userId)
-  if (disabled) db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId)
+  if (disabled) {
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId)
+    db.prepare('DELETE FROM trusted_devices WHERE user_id = ?').run(userId)
+  }
   audit(db, {
     actorId: actor.id,
     clientId: user.client_id,

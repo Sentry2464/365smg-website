@@ -193,6 +193,58 @@ const MIGRATIONS = [
     rows       INTEGER NOT NULL
   );
   `,
+  `
+  -- Sign-in options beyond the authenticator app: a code by email, trusted devices that
+  -- skip the second step for a while, and passkeys (Face ID, fingerprint, Windows Hello).
+  -- mfa_method: 'totp' or 'email'; NULL means not chosen yet (clients then use email).
+  ALTER TABLE users ADD COLUMN mfa_method TEXT CHECK (mfa_method IN ('totp', 'email'));
+  UPDATE users SET mfa_method = 'totp' WHERE totp_enabled_at IS NOT NULL;
+
+  -- At most one live emailed code per user; only its hash is kept.
+  CREATE TABLE email_codes (
+    user_id      TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    code_hash    TEXT NOT NULL,
+    expires_at   TEXT NOT NULL,
+    attempts     INTEGER NOT NULL DEFAULT 0,
+    sent_at      TEXT NOT NULL,
+    window_start TEXT NOT NULL,             -- for the sends-per-hour limit
+    window_sends INTEGER NOT NULL DEFAULT 1
+  );
+
+  CREATE TABLE trusted_devices (
+    token_hash   TEXT PRIMARY KEY,
+    user_id      TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at   TEXT NOT NULL,
+    expires_at   TEXT NOT NULL,
+    last_used_at TEXT,
+    ip           TEXT,
+    user_agent   TEXT
+  );
+  CREATE INDEX trusted_devices_user ON trusted_devices(user_id);
+
+  CREATE TABLE passkeys (
+    id           TEXT PRIMARY KEY,            -- credential id, base64url
+    user_id      TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    public_key   TEXT NOT NULL,               -- base64url
+    counter      INTEGER NOT NULL DEFAULT 0,
+    transports   TEXT,                        -- JSON array
+    device_type  TEXT,
+    backed_up    INTEGER NOT NULL DEFAULT 0,
+    label        TEXT,
+    created_at   TEXT NOT NULL,
+    last_used_at TEXT
+  );
+  CREATE INDEX passkeys_user ON passkeys(user_id);
+
+  -- A WebAuthn challenge lives a few minutes and is used once.
+  CREATE TABLE webauthn_challenges (
+    id         TEXT PRIMARY KEY,
+    challenge  TEXT NOT NULL,
+    user_id    TEXT,                          -- set for registration
+    purpose    TEXT NOT NULL CHECK (purpose IN ('register', 'login')),
+    expires_at TEXT NOT NULL
+  );
+  `,
 ]
 
 export function migrate(db) {

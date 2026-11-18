@@ -32,3 +32,20 @@ export async function sendMail(
     console.error('[mail] send failed:', err instanceof Error ? err.message : err)
   }
 }
+
+/**
+ * Emails a sign-in code. Unlike staff notifications this throws on failure, so the
+ * sign-in page can say the email didn't go out.
+ */
+export async function sendSignInCode(to: string, code: string, minutes: number) {
+  const text = [
+    `Your 365 SMG Client Portal sign-in code is: ${code}`,
+    '',
+    `Enter it on the sign-in page within ${minutes} minutes. It works once.`,
+    '',
+    'If you didn’t just try to sign in, you can ignore this email, but please call our',
+    `24/7 operations line on ${process.env.SMG_OPS_PHONE || '(321) 430-0193'} so we can check your account.`,
+    'We will never ask you for this code by phone or email.',
+  ].join('\n')
+  await deliver(to, `Your sign-in code: ${code}`, `${text}\n${SIGNATURE}`, fetch)
+}

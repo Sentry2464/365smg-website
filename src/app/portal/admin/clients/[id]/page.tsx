@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { db } from '@/server/db'
 import { requireUser } from '@/server/session'
-import { clientScope, getClient, listUsers } from '@/server/store'
+import { clientScope, getClient, listUsers, signInLabel } from '@/server/store'
 import { addSite, addUser, toggleRegistry } from '../../actions'
 import { AdminForm } from '../../AdminForm'
 import { AdminShell, fmtDate } from '../../AdminShell'
@@ -109,8 +109,8 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         <div className="cp-card__head">
           <h2 className="cp-card__title">Users</h2>
           <span className="cp-card__sub">
-            People at {client.name} who can sign in. Each gets a temporary password and sets up an authenticator app on
-            first sign-in.
+            People at {client.name} who can sign in. Each gets a temporary password, then signs in with a code we email
+            them, and can add a passkey (Face ID, fingerprint).
           </span>
         </div>
         <div className="cp-admin__table">
@@ -119,7 +119,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
               <tr>
                 <th>Name</th>
                 <th>Email</th>
-                <th>Two-step</th>
+                <th>Sign-in</th>
                 <th>Last sign-in</th>
                 <th>Actions</th>
               </tr>
@@ -132,7 +132,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                     {u.disabled_at && <span className="cp-admin__tag">Disabled</span>}
                   </td>
                   <td>{u.email}</td>
-                  <td>{u.totp_enabled_at ? 'On' : 'Not set up'}</td>
+                  <td>{signInLabel(u)}</td>
                   <td>{fmtDate(u.last_login_at)}</td>
                   <td>
                     <UserActions userId={u.id} disabled={!!u.disabled_at} self={false} />

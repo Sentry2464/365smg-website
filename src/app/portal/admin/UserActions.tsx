@@ -9,7 +9,7 @@ export function UserActions({ userId, disabled, self }: { userId: string; disabl
       <AdminForm action={resetUserPassword} submitLabel="Reset password" variant="ghost" className="cp-admin__inline">
         <input type="hidden" name="userId" value={userId} />
       </AdminForm>
-      <AdminForm action={resetUserMfa} submitLabel="Reset two-step" variant="ghost" className="cp-admin__inline">
+      <AdminForm action={resetUserMfa} submitLabel="Reset sign-in" variant="ghost" className="cp-admin__inline">
         <input type="hidden" name="userId" value={userId} />
       </AdminForm>
       {!self && (

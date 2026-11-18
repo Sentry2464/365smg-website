@@ -46,6 +46,7 @@ export function AdminShell({
               ))}
           </nav>
           <form action={signOut} className="cp-admin__signout">
+            <Link href="/portal/account">Sign-in &amp; security</Link>
             <span>{name}</span>
             <button type="submit">Sign out</button>
           </form>

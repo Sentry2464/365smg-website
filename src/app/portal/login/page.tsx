@@ -5,6 +5,8 @@ import { currentSession, homePath, stepPath } from '@/server/session'
 import { login } from './actions'
 import { AuthForm } from './AuthForm'
 import { AuthShell } from './AuthShell'
+import { PasskeySignIn } from './PasskeySignIn'
+import { passkeysEnabled } from '@/server/passkeys'
 
 export const metadata: Metadata = { title: 'Sign in | 365 SMG Client Portal' }
 
@@ -33,6 +35,7 @@ export default async function LoginPage() {
           />
         </div>
       </AuthForm>
+      {passkeysEnabled() && <PasskeySignIn />}
     </AuthShell>
   )
 }

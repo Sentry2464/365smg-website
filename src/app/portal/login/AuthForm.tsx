@@ -4,10 +4,10 @@ import { useActionState, type ReactNode } from 'react'
 import { useFormStatus } from 'react-dom'
 import type { AuthState } from './actions'
 
-function Submit({ label }: { label: string }) {
+function Submit({ label, variant }: { label: string; variant: 'gold' | 'ghost' }) {
   const { pending } = useFormStatus()
   return (
-    <button type="submit" className="cp-btn cp-btn--gold cp-auth__submit" disabled={pending}>
+    <button type="submit" className={`cp-btn cp-btn--${variant} cp-auth__submit`} disabled={pending}>
       {pending ? 'Checking…' : label}
     </button>
   )
@@ -17,10 +17,12 @@ export function AuthForm({
   action,
   submitLabel,
   children,
+  variant = 'gold',
 }: {
   action: (state: AuthState, form: FormData) => Promise<AuthState>
   submitLabel: string
-  children: ReactNode
+  children?: ReactNode
+  variant?: 'gold' | 'ghost'
 }) {
   const [state, formAction] = useActionState(action, {})
   return (
@@ -31,7 +33,12 @@ export function AuthForm({
           {state.error}
         </p>
       )}
-      <Submit label={submitLabel} />
+      {state.notice && (
+        <p className="cp-help cp-auth__notice" role="status">
+          {state.notice}
+        </p>
+      )}
+      <Submit label={submitLabel} variant={variant} />
     </form>
   )
 }

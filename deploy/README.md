@@ -115,8 +115,9 @@ user `smg`, the `smg-portal` service and a daily database copy. It also writes
 `/etc/smg-portal.env` with a newly generated `SMG_SECRET_KEY`. At the end it prints a **deploy key**.
 
 > **Save `SMG_SECRET_KEY` somewhere safe**, such as your password manager. It encrypts the
-> authenticator secrets in the database. If the VM is rebuilt without it, every user has
-> to set up two-step login again.
+> authenticator secrets in the database and protects emailed codes and remembered devices.
+> If the VM is rebuilt without it, every remembered device is forgotten and staff must set up
+> the authenticator app again. Codes by email and passkeys keep working.
 
 Add that key to GitHub: *sentry2464/365smg-website › Settings › Deploy keys › Add deploy key*,
 title `smg-portal VM`, **leave "Allow write access" off**.
@@ -159,12 +160,35 @@ sudo smg-admin create-staff --email pi@365securitymg.com --name "Investigator Na
 
 Sign in at https://portal.365securitymg.com: you choose a new password, then scan a QR code with
 an authenticator app (Microsoft Authenticator, Google Authenticator, 1Password and so on).
-Every later sign-in asks for the 6-digit code.
+Later sign-ins ask for the 6-digit code.
 
 From then on, use **Portal admin** in the browser to add clients, their sites (with
 coordinates) and their users. Each new user gets a temporary password to pass on by phone
-or in person. Admins can also reset passwords and two-step login and disable accounts. If
-someone loses their phone, confirm who they are, then use *Reset two-step*.
+or in person. Admins can also reset passwords and sign-in, and disable accounts.
+
+**How people sign in.** A password, then a second step:
+
+| Who | Second step |
+| --- | --- |
+| Clients | A 6-digit code emailed to them (works once, for 10 minutes; at most 5 a hour). No app needed. Clients who set up an authenticator app before keep it, and can switch to email under *Sign-in & security*. |
+| Staff | The authenticator app, set up at the first sign-in. |
+
+On top of that, for everyone:
+- **Remember this device** (ticked by default on the code page) skips the code on that
+  browser for 30 days for clients and 7 days for staff (`SMG_TRUST_DAYS_CLIENT`,
+  `SMG_TRUST_DAYS_STAFF`). A password change or reset forgets remembered devices.
+- **Face ID / fingerprint (passkeys).** After a code sign-in the portal offers to turn it on
+  for that device. Later sign-ins are one tap ("Sign in with Face ID or fingerprint"), with
+  no password or code. People manage their passkeys and remembered devices under
+  *Sign-in & security* in the menu. Passkeys belong to the address in `SMG_PUBLIC_URL`
+  (default `https://portal.365securitymg.com`). If that address changes, existing passkeys
+  stop working and people sign in with a code and add them again. `SMG_PASSKEYS=0` turns
+  passkeys off; codes keep working.
+
+Codes are sent with the mail settings below, so email must be working before clients sign
+in. If someone loses their phone or computer, confirm who they are, then use
+*Reset sign-in* in Portal admin. It removes their authenticator app, passkeys and remembered
+devices and signs them out. A client goes back to codes by email; staff set up the app again.
 
 | Role | Can see |
 | --- | --- |

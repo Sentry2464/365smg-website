@@ -1,19 +1,66 @@
 @import "tailwindcss";
 
+/* --color-base lives OUTSIDE @theme on purpose: naming a theme color "base"
+   makes Tailwind generate a `text-base` COLOR utility that collides with the
+   built-in `text-base` font-size utility. Kept as a plain custom property so
+   arbitrary refs like bg-[var(--color-base)] still resolve. */
+:root {
+  --color-base: #070B14;
+}
+
+/* ============================================================
+   Sentry365.ai — Design Tokens
+   Command-center dark theme. Brand gold + AI-cyan on deep navy.
+   ============================================================ */
 @theme inline {
+  /* Surfaces */
+  --color-surface: #0C1322;     /* raised sections */
+  --color-elevated: #111A2C;    /* cards */
+  --color-line: rgba(255, 255, 255, 0.07);
+
+  /* Brand gold (primary accent — matches the metallic 365 mark) */
   --color-gold: #C9A227;
-  --color-gold-light: #E5C55A;
-  --color-navy: #0A0E1A;
-  --color-navy-mid: #0F1628;
-  --color-navy-card: #141D2E;
+  --color-gold-light: #E6C65C;
+  --color-gold-deep: #A8871B;
+
+  /* AI cyan (secondary — scanning / data / active) */
+  --color-cyan: #38BDF8;
+  --color-cyan-deep: #0EA5E9;
+
+  /* Security green (verification / secure states) */
+  --color-secure: #34D399;
+
+  /* Text */
+  --color-ink: #F8FAFC;
+  --color-ink-soft: #CBD5E1;
+  --color-ink-muted: #8A97AC;
+  --color-ink-faint: #56637A;
+
+  /* Fonts */
   --font-sans: var(--font-inter);
-  --font-heading: var(--font-bebas);
+  --font-display: var(--font-grotesk);
 }
 
 @layer utilities {
-  .font-heading {
-    font-family: var(--font-bebas), sans-serif;
-    letter-spacing: 0.03em;
+  .font-display {
+    font-family: var(--font-grotesk), system-ui, sans-serif;
+  }
+  /* Eyebrow / kicker label */
+  .kicker {
+    font-family: var(--font-grotesk), system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.28em;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .edge-sheen {
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+  .text-gold-grad {
+    background: linear-gradient(180deg, #F2DE97 0%, #C9A227 55%, #A8871B 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 }
 
@@ -22,28 +69,54 @@ html {
 }
 
 body {
-  background-color: #0A0E1A;
-  color: #F1F5F9;
+  background-color: #070B14;
+  color: #F8FAFC;
   font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
-/* Gold scrollbar */
-::-webkit-scrollbar {
-  width: 5px;
+/* Atmospheric data grid backdrops */
+.grid-backdrop {
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
-::-webkit-scrollbar-track {
-  background: #0F1628;
-}
-::-webkit-scrollbar-thumb {
-  background: #C9A227;
-  border-radius: 10px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #E5C55A;
+.grid-backdrop-gold {
+  background-image:
+    linear-gradient(rgba(201, 162, 39, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201, 162, 39, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
-/* Selection */
+@keyframes scan {
+  0% { transform: translateY(-100%); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translateY(1200%); opacity: 0; }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(3%, -4%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0C1322; }
+::-webkit-scrollbar-thumb { background: #2A3550; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #C9A227; }
+
 ::selection {
-  background: #C9A22730;
-  color: #E5C55A;
+  background: rgba(201, 162, 39, 0.25);
+  color: #F2DE97;
 }

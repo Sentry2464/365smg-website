@@ -1,29 +1,29 @@
-import { Navbar } from "@/components/Navbar";
+import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
-import { Stats } from "@/components/Stats";
-import { Services } from "@/components/Services";
-import { About } from "@/components/About";
-import { Government } from "@/components/Government";
-import { Academy } from "@/components/Academy";
-import { Testimonials } from "@/components/Testimonials";
-import { Careers } from "@/components/Careers";
-import { Contact } from "@/components/Contact";
+import { Pillars } from "@/components/Pillars";
+import { Capabilities } from "@/components/Capabilities";
+import { SearchDemo } from "@/components/SearchDemo";
+import { HowItWorks } from "@/components/HowItWorks";
+import { Security } from "@/components/Security";
+import { Platform } from "@/components/Platform";
+import { CTA } from "@/components/CTA";
 import { Footer } from "@/components/Footer";
 
 export default function Home() {
   return (
-    <main>
-      <Navbar />
-      <Hero />
-      <Stats />
-      <Services />
-      <About />
-      <Government />
-      <Academy />
-      <Testimonials />
-      <Careers />
-      <Contact />
+    <>
+      <Nav />
+      <main>
+        <Hero />
+        <Pillars />
+        <Capabilities />
+        <SearchDemo />
+        <HowItWorks />
+        <Security />
+        <Platform />
+        <CTA />
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }

@@ -4,7 +4,7 @@ Jorge must OK this before any step that changes the server. Show him the plan fi
 
 ## What's being deployed
 
-Branch `claude/dreamy-franklin-rmnvi0` of Sentry2464/365smg-website, head commit `c6df4d8`. The live portal is release `20261015-024412-89a6866`. Two changes since then:
+Branch `claude/dreamy-franklin-rmnvi0` of Sentry2464/365smg-website, code at commit `c6df4d8`. Later commits on the branch, such as the one adding this brief, only change docs. The live portal is release `20261015-024412-89a6866`. Two changes since then:
 
 1. **Sign-in options (cb88638):**
    - Clients get a 6-digit code by email instead of an authenticator app.
@@ -40,10 +40,10 @@ sudo -u smg sqlite3 /var/lib/smg/portal.db ".backup /var/lib/smg/portal-pre-sign
 ```bash
 sudo BRANCH=claude/dreamy-franklin-rmnvi0 smg-deploy
 ```
-This builds a new release (`npm ci` plus `next build`), switches over, health-checks, and rolls back by itself if the check fails. It takes a few minutes. The release name should end in `-c6df4d8`.
+This builds a new release (`npm ci` plus `next build`), switches over, health-checks, and rolls back by itself if the check fails. It takes a few minutes. The release name ends in the branch head's short commit: `c6df4d8` or a later docs-only commit.
 
 **6. Checks after the deploy:**
-- `readlink /opt/smg-portal/current`: ends in `-c6df4d8`.
+- `readlink /opt/smg-portal/current`: ends in the branch head's short commit (see step 5).
 - `systemctl is-active smg-portal`: active.
 - `journalctl -u smg-portal -n 40 --no-pager`: no errors (especially migration errors).
 - `curl -s http://127.0.0.1:3000/portal/login | grep -o "Face ID or fingerprint"`: should print the phrase.
